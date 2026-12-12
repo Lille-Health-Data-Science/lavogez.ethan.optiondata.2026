@@ -27,7 +27,16 @@ Votre DAG vient d'être créé, il est en pause. Vous l'activez le **jeudi 3 dé
 (heure de Paris). Quelles exécutions le scheduler lance-t-il aussitôt ? Donnez leur `logical_date` et le jour d'export
 que chacune traite. Quand aura lieu l'exécution suivante ?
 
-Réponse :
+Réponse : Mon DAG tourne tous les jours à 22 h 30 (heure de Paris), avec catchup=True et une start_date au 30/11.
+En l'activant le 3/12 à 10 h, le scheduler rattrape donc toutes les échéances de 22 h 30 déjà passées,
+une par une et dans l'ordre. Celle du 3/12 à 22 h 30 n'est pas encore arrivée, elle n'est pas lancée.
+
+Il lance donc trois exécutions. Avec CronTriggerTimetable, la logical_date correspond à l'heure du déclenchement, et ma règle est de traiter l'export du jour même :
+- logical_date 2026-11-30 22:30, soit 21:30 UTC : traite l'export du 30/11
+- logical_date 2026-12-01 22:30 : traite l'export du 1/12
+- logical_date 2026-12-02 22:30 : traite l'export du 2/12
+
+L'exécution suivante aura lieu le 3/12 à 22 h 30 et traitera l'export du 3 décembre. La dernière suivra le 4 décembre à 22 h 30, puis le DAG s'arrêtera grâce à end_date.
 
 ## B-2 · Rejouer un jour
 
@@ -35,7 +44,14 @@ Vous avez rejoué l'export du **jeudi 3 décembre** après les cinq jours. Qu'es
 dans l'index, et comment votre tâche `indexer` l'évite-t-elle ? Pourquoi les exécutions ne doivent-elles pas tourner
 en parallèle ?
 
-Réponse :
+Réponse : Rejouer le 3/12 réindexe ses documents ce qui peut causer 2 risques : créer des doublons, et faire revenir un document
+remplacé depuis. Par exemple, dans mes données et résultat précédent, CR80234 arrive le 3/12 mais il est remplacé le 4/12 par CR81926 :
+le réindexer tel quel aurait donné 428 documents au lieu de 427.
+
+Ma tâche indexer utilise l'identifiant du document comme _id, réindexer écrase au lieu de dupliquer. Elle relit aussi tous les jours déjà extraits pour connaître les documents remplacés, ne les réindexe pas et les retire de l'index. Après le rejeu, le contrôle donne bien un total de 427.
+
+Les exécutions ne doivent ainsi pas tourner en parallèle, car chaque jour dépend des précédents. Un remplacement peut
+viser un document d'un jour antérieur, et le contrôle doit compter un index stable. 
 
 ## C-1 · Lire les résultats
 
