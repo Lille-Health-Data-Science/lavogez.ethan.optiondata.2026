@@ -59,7 +59,14 @@ viser un document d'un jour antérieur, et le contrôle doit compter un index st
 `rendu/reponses.json`). Expliquez ce qui est arrivé à chaque mot, filtre par filtre.
 (b) Expliquez l'écart entre `q4_brut` et `q4_fr`, puis pourquoi `q1` est plus grand que `q2`.
 
-Réponse :
+Réponse : 
+
+(a) Le tokenizer `standard` découpe la phrase en mots. L'élision retire « L' » de `L'exacerbation`,
+puis tout passe en minuscules. Les mots vides `de` et `la` sont supprimés (`a` et `été` ne sont pas dans la
+liste). L'asciifolding retire les accents (`été` → `ete`, `traitée` → `traitee`), puis la racinisation
+`light_french` réduit les mots à leur racine : `exacerb`, `bronchopneumopath`, `trait`.
+
+(b) Sur `cr_brut`, sans synonymes, « HTA » ne trouve que l'abréviation écrite telle quelle (38). Alors que sur `cr_hta`, les synonymes étendent « HTA » à « hypertension artérielle » et « hypertension » (241). Et `q1` (233) est plus grand que `q2` (59) car `match` cherche les documents contenant au moins un des mots « hypertension » ou « artérielle », n'importe où dans le texte : un compte rendu qui parle seulement de « pression artérielle » est compté. `match_phrase` exige l'expression exacte, les deux mots côte à côte et dans cet ordre, ce qui est beaucoup plus restrictif.
 
 ## D-1 · Regard critique
 

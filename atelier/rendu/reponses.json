@@ -63,5 +63,140 @@
     "femmes": 205,
     "documents_du_type": 125,
     "age_moyen_du_service": 58.75
+  },
+  "C": {
+    "index_fr": "cr_hta",
+    "documents_brut": 427,
+    "documents_fr": 427,
+    "analyse": [
+      "exacerb",
+      "bronchopneumopath",
+      "a",
+      "ete",
+      "trait"
+    ],
+    "analyse_recherche": [
+      "hypertension",
+      "hypertension",
+      "hta",
+      "arteriel"
+    ],
+    "q1": 233,
+    "q2": 59,
+    "q3": 13,
+    "q4_brut": 38,
+    "q4_fr": 241,
+    "q5_total": 241,
+    "q5_service_tete": "Cardiologie",
+    "q5_service_tete_n": 47,
+    "q5_age_moyen": 58.3,
+    "q5_patients": 144,
+    "q5_par_jour": {
+      "2026-11-30": 36,
+      "2026-12-01": 53,
+      "2026-12-02": 53,
+      "2026-12-03": 49,
+      "2026-12-04": 50
+    },
+    "q6_id": "CR72089",
+    "requetes": {
+      "Q1": {
+        "query": {
+          "match": {
+            "texte": "hypertension artérielle"
+          }
+        }
+      },
+      "Q2": {
+        "query": {
+          "match_phrase": {
+            "texte": "hypertension artérielle"
+          }
+        }
+      },
+      "Q3": {
+        "query": {
+          "bool": {
+            "must": [
+              {
+                "match_phrase": {
+                  "texte": "hypertension artérielle"
+                }
+              }
+            ],
+            "filter": [
+              {
+                "term": {
+                  "service": "Cardiologie"
+                }
+              },
+              {
+                "range": {
+                  "date": {
+                    "gte": "2026-12-01",
+                    "time_zone": "Europe/Paris"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "Q4": {
+        "query": {
+          "match": {
+            "texte": "HTA"
+          }
+        }
+      },
+      "Q5": {
+        "size": 0,
+        "query": {
+          "match_phrase": {
+            "texte": "hypertension artérielle"
+          }
+        },
+        "aggs": {
+          "par_service": {
+            "terms": {
+              "field": "service"
+            }
+          },
+          "age_moyen": {
+            "avg": {
+              "field": "age"
+            }
+          },
+          "patients": {
+            "cardinality": {
+              "field": "patient_id"
+            }
+          },
+          "par_jour": {
+            "date_histogram": {
+              "field": "date",
+              "calendar_interval": "day",
+              "time_zone": "Europe/Paris"
+            }
+          }
+        }
+      },
+      "Q6": {
+        "size": 1,
+        "query": {
+          "match_phrase": {
+            "texte": "hypertension artérielle"
+          }
+        },
+        "sort": [
+          {
+            "date": "desc"
+          },
+          {
+            "id": "asc"
+          }
+        ]
+      }
+    }
   }
 }
