@@ -76,3 +76,9 @@ phrase en cause. (b) Donnez-en un que EDS-NLP classe mal, si vous en trouvez un,
 imposeraient des données de santé réelles ?
 
 Réponse :
+
+(a) CR83150 est compté à tort par la recherche par mot-clé, à cause de la phrase « Pas d'hypertension artérielle connue. » : le mot est présent, mais la pathologie est niée. Le médecin l'a annoté « non », et EDS-NLP le classe bien en `nie`.
+
+(b) Je n'ai pas trouvé de compte rendu mal classé par EDS-NLP : sur les 40 documents annotés, sa précision et son rappel valent 1, et aucune autre « hypertension » (portale, pulmonaire) n'est affirmée à tort dans mon corpus. Ses limites restent possibles : une forme courte comme « hypertension » peut désigner une autre pathologie, et une négation ou une hypothèse formulée de façon inhabituelle peut lui échapper.
+
+(c) Avant d'utiliser la cohorte, je vérifierais sur un échantillon plus large que 40 documents, relu par plusieurs médecins, que les performances se maintiennent, puis les patients non codés un par un (diagnostic oublié, ou erreur du NLP ?). Je contrôlerais aussi les dates et les doublons de patients. Avec des données réelles, il faudrait les pseudonymiser, travailler dans un environnement sécurisé (et non un OpenSearch sans sécurité), respecter le RGPD et la réglementation (finalité déclarée, information des patients, avis éthique selon l'étude) et limiter l'accès aux seules personnes habilitées.
